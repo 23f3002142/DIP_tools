@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Experiment: Full Comparison</h1>
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline-primary">Back to Dashboard</a>
+    </div>
+    
+    <div class="alert alert-info" role="alert">
+        <b>Experiment Parameters:</b>
+        <ul>
+            <li><b>Noise Reduction:</b> {{ noise_name }} (Amount: {{ noise_amount }})</li>
+            <li><b>Edge Detection:</b> {{ edge_name }}</li>
+        </ul>
+    </div>
+
+    <div class="row g-4">
+        <!-- Original -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header"><h3>Original Image</h3></div>
+                <div class="card-body text-center">
+                    <img src="{{ url_for('static', filename='uploads/' + original_file) }}" alt="Original" class="img-fluid rounded preview-img">
+                    <a href="{{ url_for('main.download_file', filename=original_file) }}" class="btn btn-success mt-3 btn-sm">
+                        Download
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Gaussian Blur -->
+        {% if blur_file %}
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header"><h3>1. Noise Reduction ({{ noise_name }})</h3></div>
+                <div class="card-body text-center">
+                    <p>Amount: {{ noise_amount }}</p>
+                    <img src="{{ url_for('static', filename='uploads/' + blur_file) }}" alt="Gaussian Blur" class="img-fluid rounded preview-img">
+                    <a href="{{ url_for('main.download_file', filename=blur_file) }}" class="btn btn-success mt-3 btn-sm">
+                        Download
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <hr class="my-5">
+    
+    <h2>Final Comparison</h2>
+    <div class="row g-4">
+        <!-- Standard Sobel -->
+        <div class="col-md-6">
+            <div class="card shadow-sm border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h3>2. Standard ({{ edge_name }} on Original)</h3>
+                </div>
+                <div class="card-body text-center">
+                    <p>Detects all edges, including noise.</p>
+                    <img src="{{ url_for('static', filename='uploads/' + sobel_original_file) }}" alt="Standard Sobel" class="img-fluid rounded preview-img">
+                    <a href="{{ url_for('main.download_file', filename=sobel_original_file) }}" class="btn btn-success mt-3 btn-sm">
+                        Download
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Noise-Reduced Sobel -->
+        <div class="col-md-6">
+            <div class="card shadow-sm border-success">
+                <div class="card-header bg-success text-white">
+                    <h3>3. Noise-Reduced ({{ edge_name }} on {{ noise_name }})</h3>
+                </div>
+                <div class="card-body text-center">
+                    <p>Detects only major edges.</p>
+                    <img src="{{ url_for('static', filename='uploads/' + sobel_clean_file) }}" alt="Noise-Reduced Sobel" class="img-fluid rounded preview-img">
+                    <a href="{{ url_for('main.download_file', filename=sobel_clean_file) }}" class="btn btn-success mt-3 btn-sm">
+                        Download
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+

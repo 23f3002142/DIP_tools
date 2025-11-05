@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Medium Experiment Results</h1>
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline-primary">Back to Dashboard</a>
+    </div>
+
+    <!-- 1. VISUALIZATION: Edge Maps -->
+    <div class="row g-4">
+        <!-- Pipeline A -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5>Pipeline A: {{ label_A }}</h5>
+                </div>
+                <div class="card-body text-center">
+                    <img src="{{ url_for('static', filename='uploads/' + mag_A_file) }}" alt="Result A Magnitude" class="img-fluid rounded preview-img">
+                    <a href="{{ url_for('main.download_file', filename=mag_A_file) }}" class="btn btn-success mt-3 btn-sm">
+                        Download Edge Map
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pipeline B -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5>Pipeline B: {{ label_B }}</h5>
+                </div>
+                <div class="card-body text-center">
+                    <img src="{{ url_for('static', filename='uploads/' + mag_B_file) }}" alt="Result B Magnitude" class="img-fluid rounded preview-img">
+                    <a href="{{ url_for('main.download_file', filename=mag_B_file) }}" class="btn btn-success mt-3 btn-sm">
+                        Download Edge Map
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <hr class="my-5">
+
+    <!-- 2. ANALYSIS: Histogram -->
+    <h2>Intensity Histogram Comparison</h2>
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="row g-4">
+                <div class="col-md-8">
+                    <img src="{{ url_for('static', filename='uploads/' + hist_file) }}" alt="Histogram Comparison" class="img-fluid rounded">
+                    <a href="{{ url_for('main.download_file', filename=hist_file) }}" class="btn btn-success mt-3">
+                        Download Histogram
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <h5>How to Read This Histogram:</h5>
+                    <p>This plot shows the distribution of edge pixel "strength" (intensity) for both pipelines.</p>
+                    <ul>
+                        <li>The <strong>X-axis</strong> is the pixel intensity (0=black, 255=white).</li>
+                        <li>The <strong>Y-axis</strong> is the number of pixels at that intensity.</li>
+                    </ul>
+                    <hr>
+                    <p><strong>A "good" pipeline (e.g., Gaussian + Sobel)</strong> often shows:</p>
+                    <ul>
+                        <li>A large peak at 0 (the black background).</li>
+                        <li>A smaller, secondary "hump" shifted to the <strong>right</strong>, representing the *strong, true edges*.</li>
+                    </ul>
+                    <p><strong>A "noisy" pipeline (e.g., None + Laplacian)</strong> often shows:</p>
+                    <ul>
+                        <li>A much larger, taller "hump" shifted to the <strong>left</strong> (near zero), representing thousands of *weak, noisy edges*.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

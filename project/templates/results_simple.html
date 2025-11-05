@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Result: {{ op_name }}</h1>
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline-primary">Back to Dashboard</a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Original -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header"><h3>Original</h3></div>
+                <div class="card-body text-center">
+                    <img src="{{ url_for('static', filename='uploads/' + original_file) }}" 
+                         alt="Original Image" 
+                         class="img-fluid rounded preview-img">
+                    <!-- NEW DOWNLOAD BUTTON -->
+                    <a href="{{ url_for('main.download_file', filename=original_file) }}" class="btn btn-success mt-3">
+                        Download Original
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Result -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header"><h3>Result</h3></div>
+                <div class="card-body text-center">
+                    <img src="{{ url_for('static', filename='uploads/' + result_file) }}" 
+                         alt="Result Image" 
+                         class="img-fluid rounded preview-img">
+                    <!-- NEW DOWNLOAD BUTTON -->
+                    <a href="{{ url_for('main.download_file', filename=result_file) }}" class="btn btn-success mt-3">
+                        Download Result
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+

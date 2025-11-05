@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+{% if not image_file %}
+    <div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+        <div class="col-lg-6 col-md-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-5 text-center">
+                    <i class="bi bi-cloud-arrow-up-fill" style="font-size: 4rem; color: var(--bs-primary);"></i>
+                    <h1 class="card-title h2 mt-3">Image Processing Hub</h1>
+                    <p class="card-text text-muted mb-4">Upload an image to begin your analysis and experimentation.</p>
+                    <form action="{{ url_for('main.upload_image') }}" method="POST" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <input class="form-control form-control-lg" type="file" name="image" accept="image/*" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold">
+                            <i class="bi bi-upload me-2"></i>Upload and Start
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow-sm">
+                <div class="card-body text-center p-4">
+                    <h2 class="h4 mb-3">Your Original Image</h2>
+                    <img src="{{ url_for('static', filename='uploads/' + image_file) }}" 
+                         alt="Uploaded Image" 
+                         class="img-fluid rounded shadow-sm preview-img mb-3"
+                         style="max-height: 400px; width: auto;">
+                    <div class="mt-3">
+                        <a href="{{ url_for('main.download_file', filename=image_file) }}" class="btn btn-success">
+                            <i class="bi bi-download me-1"></i> Download Original
+                        </a>
+                        <a href="{{ url_for('main.clear_session') }}" class="btn btn-danger">
+                            <i class="bi bi-x-circle me-1"></i> Use a Different Image
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr class="my-4">
+
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-10 col-md-12">
+            <div class="card shadow-lg border-dark">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h3 class="mb-0"><i class="bi bi-tools me-2"></i>Simple Operations (Toolbox)</h3>
+                </div>
+                <div class="card-body p-4">
+                    
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <form action="{{ url_for('simple_ops.apply_noise_filter') }}" method="POST" class="p-3 border rounded h-100 d-flex flex-column">
+                                <h5 class="text-dark-50 fw-bold mb-3">1. Apply Noise Reduction</h5>
+                                <div class="mb-2">
+                                    <select name="noise_method" class="form-select">
+                                        <option value="gaussian">Gaussian Blur</option>
+                                        <option value="mean">Mean (Box) Blur</option>
+                                        <option value="median">Median Filter</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <input type="number" name="noise_amount" class="form-control" value="2" step="1" min="1" title="Sigma for Gaussian, Size for Mean/Median">
+                                </div>
+                                <div class="d-grid mt-auto">
+                                    <button type="submit" class="btn btn-secondary"><i class="bi bi-funnel me-2"></i>Apply Filter</button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <form action="{{ url_for('simple_ops.apply_edge_filter') }}" method="POST" class="p-3 border rounded h-100 d-flex flex-column">
+                                <h5 class="text-dark-50 fw-bold mb-3">2. Apply Edge Detection</h5>
+                                <div class="mb-3">
+                                    <select name="edge_method" class="form-select">
+                                        <option value="sobel">Sobel Operator</option>
+                                        <option value="prewitt">Prewitt Operator</option>
+                                        <option value="laplacian">Laplacian</option>
+                                    </select>
+                                </div>
+                                <div class="d-grid mt-auto">
+                                    <button type="submit" class="btn btn-secondary"><i class="bi bi-border me-2"></i>Apply Edges</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <div class="p-3 border rounded h-100 d-flex flex-column">
+                                <h5 class="text-dark-50 fw-bold mb-3">3. Apply Grayscale</h5>
+                                <p class="text-muted small">Convert the image to black and white.</p>
+                                <div class="d-grid mt-auto">
+                                    <a href="{{ url_for('simple_ops.apply_grayscale') }}" class="btn btn-outline-secondary"><i class="bi bi-droplet-half me-2"></i>Apply Grayscale</a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <form action="{{ url_for('simple_ops.apply_brightness') }}" method="POST" class="p-3 border rounded h-100 d-flex flex-column">
+                                <h5 class="text-dark-50 fw-bold mb-3">4. Adjust Brightness</h5>
+                                <p class="text-muted small">Increase or decrease image brightness.</p>
+                                <div class="input-group mt-auto">
+                                    <span class="input-group-text">Value</span>
+                                    <input type="number" name="value" class="form-control" value="20" step="5">
+                                    <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-sun me-2"></i>Apply</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+
+                    <h5 class="text-center text-muted mb-3">Quick Comparisons</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <form action="{{ url_for('simple_ops.run_blur_comparison') }}" method="POST" class="input-group">
+                                <span class="input-group-text">Noise Amount</span>
+                                <input type="number" name="noise_amount" class="form-control" value="5" step="1" min="1">
+                                <button type="submit" class="btn btn-info"><i class="bi bi-arrows-expand me-2"></i>Compare Noise Filters</button>
+                            </form>
+                        </div>
+                        <div class="col-md-6">
+                            <form action="{{ url_for('simple_ops.run_edge_comparison') }}" method="POST" class="d-grid">
+                                <button type="submit" class="btn btn-info"><i class="bi bi-share me-2"></i>Compare Edge Detectors</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+
+        <div class="col-lg-4 col-md-6">
+            <div class="card shadow-sm h-100 border-success">
+                <div class="card-header bg-success text-white text-center py-3">
+                    <h4 class="mb-0"><i class="bi bi-lightbulb me-2"></i>Easy Experiment</h4>
+                </div>
+                <div class="card-body d-flex flex-column p-4">
+                    <p class="text-muted">Build one complete pipeline to see the final edge map.</p>
+                    <form action="{{ url_for('experiment.run_single_pipeline') }}" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">1. Noise Reduction Method</label>
+                            <select name="noise_method" class="form-select" id="easy-noise-select">
+                                <option value="gaussian">Gaussian Blur</option>
+                                <option value="median">Median Filter</option>
+                                <option value="mean">Mean (Box) Blur</option>
+                                <option value="none">None</option>
+                            </select>
+                        </div>
+                        <div class="mb-3" id="easy-noise-amount-group">
+                            <label for="easy-noise-amount-slider" class="form-label fw-bold">Amount (Sigma/Size): <span id="easy-slider-value">2</span></label>
+                            <input type="range" name="noise_amount" class="form-range" min="1" max="21" step="1" value="2" id="easy-noise-amount-slider">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">2. Edge Detection Method</LabeL>
+                            <select name="edge_method" class="form-select">
+                                <option value="sobel">Sobel Operator</option>
+                                <option value="prewitt">Prewitt Operator</option>
+                                <option value="laplacian">Laplacian</option>
+                            </select>
+                        </div>
+                        <div class="d-grid mt-auto pt-3">
+                            <button type="submit" class="btn btn-success btn-lg fw-bold"><i class="bi bi-play-circle me-2"></i>Run Easy Experiment</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="card shadow-sm h-100 border-primary">
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h4 class="mb-0"><i class="bi bi-arrow-left-right me-2"></i>Medium Experiment</h4>
+                </div>
+                <div class="card-body d-flex flex-column p-4">
+                    <p class="text-muted">Compare two custom pipelines and their edge intensity histograms.</p>
+                    <form action="{{ url_for('experiment.run_medium_experiment') }}" method="POST">
+                        <div class="row g-3 mb-3">
+                            <div class="col-lg-6 border-end">
+                                <h5 class="text-primary mb-3">Pipeline A</h5>
+                                <div class="mb-2">
+                                    <label class="form-label-sm fw-bold">Noise Filter</label>
+                                    <select name="noise_method_A" class="form-select form-select-sm">
+                                        <option value="gaussian">Gaussian Blur</option>
+                                        <option value="median">Median Filter</option>
+                                        <option value="mean">Mean (Box) Blur</option>
+                                        <option value="none" selected>None</option>
+                                    </select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label-sm fw-bold">Amount</label>
+                                    <input type="number" name="noise_amount_A" class="form-control form-control-sm" value="2" min="1">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label-sm fw-bold">Edge Detector</label>
+                                    <select name="edge_method_A" class="form-select form-select-sm">
+                                        <option value="sobel" selected>Sobel</option>
+                                        <option value="prewitt">Prewitt</option>
+                                        <option value="laplacian">Laplacian</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <h5 class="text-primary mb-3">Pipeline B</h5>
+                                <div class="mb-2">
+                                    <label class="form-label-sm fw-bold">Noise Filter</label>
+                                    <select name="noise_method_B" class="form-select form-select-sm">
+                                        <option value="gaussian" selected>Gaussian Blur</option>
+                                        <option value="median">Median Filter</option>
+                                        <option value="mean">Mean (Box) Blur</option>
+                                        <option value="none">None</option>
+                                    </select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label-sm fw-bold">Amount</label>
+                                    <input type="number" name="noise_amount_B" class="form-control form-control-sm" value="2" min="1">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label-sm fw-bold">Edge Detector</label>
+                                    <select name="edge_method_B" class="form-select form-select-sm">
+                                        <option value="sobel" selected>Sobel</option>
+                                        <option value="prewitt">Prewitt</option>
+                                        <option value="laplacian">Laplacian</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-grid mt-auto pt-3">
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold"><i class="bi bi-graph-up me-2"></i>Run Medium Experiment</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="card shadow-sm h-100 border-danger">
+                <div class="card-header bg-danger text-white text-center py-3">
+                    <h4 class="mb-0"><i class="bi bi-flask me-2"></i>Hard Experiment</h4>
+                </div>
+                <div class="card-body d-flex flex-column p-4">
+                    <p class="text-muted">Run a full quantitative and qualitative comparison between two pipelines.</p>
+                    <form action="{{ url_for('experiment.run_hard_experiment') }}" method="POST">
+                        <div class="row g-3 mb-3">
+                            <div class="col-lg-6 border-end">
+                                <h5 class="text-danger mb-3">Pipeline A</h5>
+                                <div class="mb-2">
+                                    <label class="form-label-sm fw-bold">Noise Filter</label>
+                                    <select name="noise_method_A" class="form-select form-select-sm">
+                                        <option value="gaussian">Gaussian Blur</option>
+                                        <option value="median">Median Filter</option>
+                                        <option value="mean">Mean (Box) Blur</option>
+                                        <option value="none" selected>None</option>
+                                    </select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label-sm fw-bold">Amount</label>
+                                    <input type="number" name="noise_amount_A" class="form-control form-control-sm" value="2" min="1">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label-sm fw-bold">Edge Detector</label>
+                                    <select name="edge_method_A" class="form-select form-select-sm">
+                                        <option value="sobel" selected>Sobel</option>
+                                        <option value="prewitt">Prewitt</option>
+                                        <option value="laplacian">Laplacian</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <h5 class="text-danger mb-3">Pipeline B</h5>
+                                <div class="mb-2">
+                                    <label class="form-label-sm fw-bold">Noise Filter</label>
+                                    <select name="noise_method_B" class="form-select form-select-sm">
+                                        <option value="gaussian" selected>Gaussian Blur</option>
+                                        <option value="median">Median Filter</option>
+                                        <option value="mean">Mean (Box) Blur</option>
+                                        <option value="none">None</option>
+                                    </select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label-sm fw-bold">Amount</label>
+                                    <input type="number" name="noise_amount_B" class="form-control form-control-sm" value="2" min="1">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label-sm fw-bold">Edge Detector</label>
+                                    <select name="edge_method_B" class="form-select form-select-sm">
+                                        <option value="sobel" selected>Sobel</option>
+                                        <option value="prewitt">Prewitt</option>
+                                        <option value="laplacian">Laplacian</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-grid mt-auto pt-3">
+                            <button type="submit" class="btn btn-danger btn-lg fw-bold"><i class="bi bi-bar-chart me-2"></i>Run Hard Experiment</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div> 
+
+    <script>
+        // --- Easy Experiment Slider ---
+        const easySlider = document.getElementById('easy-noise-amount-slider');
+        const easySliderValue = document.getElementById('easy-slider-value');
+        const easyNoiseSelect = document.getElementById('easy-noise-select');
+        const easyAmountGroup = document.getElementById('easy-noise-amount-group');
+
+        function updateSlider(select, slider, valueText) {
+            if (select.value === 'median' || select.value === 'mean') {
+                if (slider.value % 2 === 0) {
+                    slider.value = parseInt(slider.value) + 1;
+                }
+                slider.step = 2;
+            } else {
+                slider.step = 1;
+            }
+            valueText.textContent = slider.value;
+        }
+
+        function resetSlider(select, slider, valueText) {
+            if (select.value === 'none') {
+                easyAmountGroup.style.display = 'none';
+            } else {
+                easyAmountGroup.style.display = 'block';
+            }
+            
+            if (select.value === 'median' || select.value === 'mean') {
+                slider.min = 1;
+                slider.max = 21;
+                slider.value = 3;
+                slider.step = 2;
+                valueText.textContent = '3';
+            } else {
+                slider.min = 1;
+                slider.max = 21;
+                slider.step = 1;
+                slider.value = 2;
+                valueText.textContent = '2';
+            }
+        }
+        
+        // Initial check on page load
+        resetSlider(easyNoiseSelect, easySlider, easySliderValue);
+
+        easySlider.oninput = function() {
+            updateSlider(easyNoiseSelect, easySlider, easySliderValue);
+        }
+        easyNoiseSelect.onchange = function() {
+            resetSlider(easyNoiseSelect, easySlider, easySliderValue);
+        }
+
+    </script>
+{% endif %}
+
+{% endblock %}

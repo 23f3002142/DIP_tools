@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Comparison: Noise Reduction Filters</h1>
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline-primary">Back to Dashboard</a>
+    </div>
+    
+    <div class="alert alert-info" role="alert">
+        Showing all three noise reduction filters with an <b>Amount/Size of {{ amount }}</b>.
+    </div>
+
+    <div class="row g-4">
+        <!-- Original -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header"><h3>Original</h3></div>
+                <div class="card-body text-center">
+                    <img src="{{ url_for('static', filename='uploads/' + original_file) }}" alt="Original" class="img-fluid rounded preview-img">
+                    <a href="{{ url_for('main.download_file', filename=original_file) }}" class="btn btn-success mt-3 btn-sm">
+                        Download
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gaussian -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header"><h3>Gaussian Blur</h3></div>
+                <div class="card-body text-center">
+                    <img src="{{ url_for('static', filename='uploads/' + gauss_file) }}" alt="Gaussian" class="img-fluid rounded preview-img">
+                    <a href="{{ url_for('main.download_file', filename=gauss_file) }}" class="btn btn-success mt-3 btn-sm">
+                        Download
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mean -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header"><h3>Mean (Box) Blur</h3></div>
+                <div class="card-body text-center">
+                    <img src="{{ url_for('static', filename='uploads/' + mean_file) }}" alt="Mean" class="img-fluid rounded preview-img">
+                    <a href="{{ url_for('main.download_file', filename=mean_file) }}" class="btn btn-success mt-3 btn-sm">
+                        Download
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Median -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header"><h3>Median Filter</h3></div>
+                <div class="card-body text-center">
+                    <img src="{{ url_for('static', filename='uploads/' + median_file) }}" alt="Median" class="img-fluid rounded preview-img">
+                    <a href="{{ url_for('main.download_file', filename=median_file) }}" class="btn btn-success mt-3 btn-sm">
+                        Download
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

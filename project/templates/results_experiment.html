@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Experiment Results</h1>
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline-primary">Back to Dashboard</a>
+    </div>
+    
+    <div class="alert alert-info" role="alert">
+        <b>Hypothesis:</b> Applying Sobel to a blurred image (Hard) will produce
+        cleaner edges than applying it to the original (Medium).
+    </div>
+
+    <div class="row g-4">
+        <!-- Original -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header"><h3>Original Image</h3></div>
+                <div class="card-body text-center">
+                    <img src="{{ url_for('static', filename='uploads/' + original_file) }}" alt="Original" class="img-fluid rounded preview-img">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Easy -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header"><h3>Easy: Gaussian Blur</h3></div>
+                <div class="card-body text-center">
+                    <p>Noise reduction pre-processing.</p>
+                    <img src="{{ url_for('static', filename='uploads/' + easy_file) }}" alt="Easy: Blur" class="img-fluid rounded preview-img">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <hr class="my-5">
+    
+    <h2>Final Comparison</h2>
+    <div class="row g-4">
+        <!-- Medium -->
+        <div class="col-md-6">
+            <div class="card shadow-sm border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h3>Medium: "Noisy" Edges</h3>
+                </div>
+                <div class="card-body text-center">
+                    <p>Sobel applied to <b>Original</b>. (Picks up noise)</p>
+                    <img src="{{ url_for('static', filename='uploads/' + medium_file) }}" alt="Medium: Noisy" class="img-fluid rounded preview-img">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Hard -->
+        <div class="col-md-6">
+            <div class="card shadow-sm border-success">
+                <div class="card-header bg-success text-white">
+                    <h3>Hard: "Clean" Edges</h3>
+                </div>
+                <div class="card-body text-center">
+                    <p>Sobel applied to <b>Blurred Image</b>. (Finds main edges)</p>
+                    <img src="{{ url_for('static', filename='uploads/' + hard_file) }}" alt="Hard: Clean" class="img-fluid rounded preview-img">
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

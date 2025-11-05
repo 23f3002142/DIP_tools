@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Hard Experiment Results</h1>
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline-primary">Back to Dashboard</a>
+    </div>
+
+    <!-- 1. VISUALIZATION: Overlays -->
+    <div class="row g-4">
+        <!-- Pipeline A -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5>Pipeline A: {{ label_A }}</h5>
+                </div>
+                <div class="card-body">
+                    <!-- 2x1 Grid -->
+                    <div class="row g-3">
+                        <div class="col-12 text-center">
+                            <h6>Main Output (Edge Map)</h6>
+                            <img src="{{ url_for('static', filename='uploads/' + mag_A_file) }}" alt="Result A Magnitude" class="img-fluid rounded preview-img">
+                            <a href="{{ url_for('main.download_file', filename=mag_A_file) }}" class="btn btn-success mt-2 btn-sm">
+                                Download Edge Map
+                            </a>
+                        </div>
+                        <div class="col-12 text-center">
+                            <h6>Edge Overlay Visualization</h6>
+                            <img src="{{ url_for('static', filename='uploads/' + overlay_A_file) }}" alt="Result A Overlay" class="img-fluid rounded preview-img">
+                            <a href="{{ url_for('main.download_file', filename=overlay_A_file) }}" class="btn btn-success mt-2 btn-sm">
+                                Download Overlay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pipeline B -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5>Pipeline B: {{ label_B }}</h5>
+                </div>
+                <div class="card-body">
+                    <!-- 2x1 Grid -->
+                    <div class="row g-3">
+                        <div class="col-12 text-center">
+                            <h6>Main Output (Edge Map)</h6>
+                            <img src="{{ url_for('static', filename='uploads/' + mag_B_file) }}" alt="Result B Magnitude" class="img-fluid rounded preview-img">
+                            <a href="{{ url_for('main.download_file', filename=mag_B_file) }}" class="btn btn-success mt-2 btn-sm">
+                                Download Edge Map
+                            </a>
+                        </div>
+                        <div class="col-12 text-center">
+                            <h6>Edge Overlay Visualization</h6>
+                            <img src="{{ url_for('static', filename='uploads/' + overlay_B_file) }}" alt="Result B Overlay" class="img-fluid rounded preview-img">
+                            <a href="{{ url_for('main.download_file', filename=overlay_B_file) }}" class="btn btn-success mt-2 btn-sm">
+                                Download Overlay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <hr class="my-5">
+    
+    <!-- 2. ANALYSIS: Statistics and Difference -->
+    <h2>Quantitative Analysis</h2>
+    
+    <div class="row g-4">
+        <!-- Component Statistics Table -->
+        <div class="col-md-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h5>Component Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <p>This table provides a full statistical breakdown of the detected edge segments.</p>
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Metric</th>
+                                <th>Pipeline A</th>
+                                <th>Pipeline B</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Total Edge Pixels</b></td>
+                                <td>{{ count_A }}</td>
+                                <td>{{ count_B }}</td>
+                            </tr>
+                            <tr>
+                                <td><b>Total Edge Segments</b></td>
+                                <td>{{ total_segments_A }}</td>
+                                <td>{{ total_segments_B }}</td>
+                            </tr>
+                            <tr>
+                                <td><b>Avg. Segment Size</b></td>
+                                <td>{{ avg_segment_size_A }} px</td>
+                                <td>{{ avg_segment_size_B }} px</td>
+                            </tr>
+                            <tr>
+                                <td><b>Largest Segment</b></td>
+                                <td>{{ largest_segment_A }} px</td>
+                                <td>{{ largest_segment_B }} px</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <small class="text-white-50">
+                        "Segments" are distinct groups of connected edge pixels. A noisy image has many small segments. A clean image has fewer, larger segments.
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Difference Image -->
+        <div class="col-md-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h5>Difference Image ( | A - B | )</h5>
+                </div>
+                <div class="card-body text-center">
+                    <p>Highlights areas where the pipelines disagree. Brighter pixels mean a larger difference.</p>
+                    <img src="{{ url_for('static', filename='uploads/' + diff_file) }}" alt="Difference Image" class="img-fluid rounded preview-img">
+                    <a href="{{ url_for('main.download_file', filename=diff_file) }}" class="btn btn-success mt-3 btn-sm">
+                        Download Difference Image
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
